@@ -20,7 +20,18 @@ st.set_page_config(
 )
 
 load_dotenv()
-N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL")
+def get_config(key):
+    try:
+        value = st.secrets.get(key)
+        if value:
+            return str(value)
+    except Exception:
+        pass
+
+    return os.getenv(key)
+
+
+N8N_WEBHOOK_URL = get_config("N8N_WEBHOOK_URL")
 
 
 # --------------------------------------------------

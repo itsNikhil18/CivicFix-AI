@@ -1,12 +1,29 @@
+
 import os
+import streamlit as st
+
 from dotenv import load_dotenv
 from supabase import create_client
 
 load_dotenv()
 
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+def get_config(key):
+    try:
+        value = st.secrets.get(key)
+        if value:
+            return str(value)
+    except Exception:
+        pass
+
+    return os.getenv(key)
+
+
+ADMIN_PASSWORD = get_config("ADMIN_PASSWORD")
+
+
+SUPABASE_URL = get_config("SUPABASE_URL")
+SUPABASE_KEY = get_config("SUPABASE_KEY")
+SUPABASE_SERVICE_ROLE_KEY = get_config("SUPABASE_SERVICE_ROLE_KEY")
 
 
 # Client for public complaint submission
@@ -30,17 +47,16 @@ def insert_complaint(complaint_data):
     try:
         supabase = get_supabase_client()
 
-        response = (
-            supabase.table("complaints")
-            .insert(complaint_data, returning="minimal")
-            .execute()
-        )
+        supabase.table("complaints").insert(
+            complaint_data,
+            returning="minimal"
+        ).execute()
 
         return True
 
     except Exception as e:
         print("SUPABASE INSERT ERROR:", repr(e))
-        raise e
+        raise
 
 
 # Retrieve all complaints for admin dashboard
@@ -55,13 +71,11 @@ def get_all_complaints():
             .execute()
         )
 
-        print("DASHBOARD FETCH RESULT:", response.data)
-
         return response.data
 
     except Exception as e:
         print("DASHBOARD FETCH ERROR:", repr(e))
-        raise e
+        raise
 
 
 # Update complaint status
@@ -76,6 +90,9 @@ def update_complaint_status(complaint_id, new_status):
     )
 
     return response.data
+
+
+# Upload complaint image
 def upload_complaint_image(file, complaint_id):
     try:
         supabase = get_admin_supabase_client()
@@ -110,15 +127,16 @@ def upload_complaint_image(file, complaint_id):
 
     except Exception as e:
         print("IMAGE UPLOAD ERROR:", repr(e))
-        raise e
+        raise
 
 
+# Generate temporary signed image URL
 def get_complaint_image_url(file_path):
     supabase = get_admin_supabase_client()
 
-    response = supabase.storage.from_("complaint-images").create_signed_url(
-        file_path,
-        3600
+    response = (
+        supabase.storage.from_("complaint-images")
+        .create_signed_url(file_path, 3600)
     )
 
     return response["signedURL"]

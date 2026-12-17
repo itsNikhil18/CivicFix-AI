@@ -8,7 +8,7 @@ CivicFix AI is a digital public grievance management platform designed to simpli
 The system allows citizens to submit complaints about public issues such as road damage, garbage overflow, water leakage and broken streetlights. It analyses complaints using a rule-based intelligence engine, identifies their priority and responsible department, and automates notifications and escalation workflows.
 
 ---
-🚀 **Live Demo:** [CivicFix AI](https://civicfix-ai-pnvnnzgbt3rhutezkptkjd.streamlit.app/)
+🚀 **Live Demo:** [CivicFix AI](https://civicfix-ai-pnvmnzgbt3rhutezkptkjd.streamlit.app/)
 
 ## 🚀 Key Features
 
